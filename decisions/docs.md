@@ -2,6 +2,18 @@
 
 The published docs site (`content/docs`, Next.js and Fumadocs). IDs continue from the design system repository, where DOC-001 to DOC-003 were made. Use the same format: date, status, links, then decision, why and consequences. Newest first.
 
+## DOC-005: The docs repository belongs to the iroshandezilva account
+
+- **Date:** 2026-12-26
+- **Status:** Accepted
+- **Links:** [SDS-227](https://linear.app/wearehaux/issue/SDS-227), [repository](https://github.com/iroshandezilva/spartan-docs)
+
+**Decision.** This repository moves from the `wearehaux` organization to Iroshan's own GitHub account, `iroshandezilva`. The design system repository stays at `wearehaux/spartan`.
+
+**Why.** Iroshan asked for the docs to be under their own account, not Haux.
+
+**Consequences.** History, pull requests and branch rules moved with the repository, and GitHub redirects the old address. Do not create a new `wearehaux/spartan-docs`, because that would end the redirect.
+
 ## DOC-004: Storybook comes from the component release
 
 - **Date:** 2026-12-26
