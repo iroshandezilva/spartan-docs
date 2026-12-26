@@ -82,3 +82,32 @@ test('component previews: generated examples are current, use only defined eleme
     }
   }
 });
+
+test('playground controls and the documented properties match the installed component', async () => {
+  const { playgrounds, LABEL } = await import('../lib/playgrounds.ts');
+  const components = path.join(root, 'node_modules/@iroshandezilva/spartan-components/dist/components');
+  // Types and slots come from the published .d.ts files, defaults from the constructors in the .js files.
+  const read = async (file: string) => ({ types: await readFile(path.join(components, `${file}.d.ts`), 'utf8'), js: await readFile(path.join(components, `${file}.js`), 'utf8') });
+  const shared = await read('shared/sp-action-base');
+  for (const [name, spec] of Object.entries(playgrounds)) {
+    const own = await read(`${name}/${spec.tag}`);
+    const parts = own.js.includes('sp-action-base') ? [own, shared] : [own];
+    const source = parts.map(p => p.types).join('\n');
+    const js = parts.map(p => p.js).join('\n');
+    const typeOf = (prop: string) => source.match(new RegExp(`^    ${prop}\\??: ([^;]+);`, 'm'))?.[1];
+    const defaultOf = (prop: string) => js.match(new RegExp(`this\\.${prop} = '?([^';]*)'?;`))?.[1];
+    const valuesOf = (type = '') => [...(type.includes("'") ? type : (source.match(new RegExp(`type ${type} =([^;]+);`))?.[1] ?? '')).matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
+    for (const control of spec.groups.flatMap(g => g.controls)) {
+      if (control.kind === 'icon') assert.match(source, new RegExp(`@slot ${control.slot} `), `${name} has no slot ${control.slot}`);
+      if (!('prop' in control) || control.prop === LABEL) continue;
+      assert.ok(typeOf(control.prop), `${name} has no property ${control.prop}`);
+      if (control.kind === 'switch') assert.equal(typeOf(control.prop), 'boolean', control.prop);
+      else assert.equal(control.default, defaultOf(control.prop), `${name} ${control.prop} default`);
+      if (control.kind === 'select' || control.kind === 'choice') assert.deepEqual(control.options.map(o => o.value).sort(), valuesOf(typeOf(control.prop)), `${name} ${control.prop} values`);
+    }
+    const page = await readFile(path.join(root, `content/docs/components/${name}/code.mdx`), 'utf8');
+    const documented = page.match(/label="Properties"[\s\S]*?\/>/)?.[0] ?? '';
+    const declared = [...new Set([...source.matchAll(/^    (\w+)\??: [^{\n]+;$/gm)].map(m => m[1]))].sort();
+    assert.deepEqual([...documented.matchAll(/name: '(\w+)'/g)].map(m => m[1]).sort(), declared, `${name} documented properties`);
+  }
+});
