@@ -7,7 +7,7 @@ import { rehypeCodeDefaultOptions } from 'fumadocs-core/mdx-plugins';
 import { z } from 'zod';
 import { codeThemes } from './code-theme';
 
-// Published design-system usage docs. content/archive holds the retired local project snapshots; it is not routed.
+// Published design-system usage docs.
 // The page header shows three optional facts: `figma` is the page's Figma URL ("Open in Figma"), `status` its badge, and
 // `updated` the day its content last changed. The day is written by hand, because a package rename touches every file.
 // `tab` names a page's tab when a folder is one page split over tabs; its header facts come from the folder's index,
