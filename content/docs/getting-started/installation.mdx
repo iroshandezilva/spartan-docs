@@ -3,24 +3,13 @@ title: Installation
 description: Add the component package and the generated token stylesheet.
 ---
 
-## Inside this repository
-
-The component package is a pnpm workspace package. Depend on it with the workspace protocol, then build it so `dist` exists.
-
-```json title="package.json"
-{
-  "dependencies": {
-    "@iroshandezilva/spartan-components": "workspace:*"
-  }
-}
-```
+## Install the package
 
 ```sh
-pnpm install
-pnpm components:build
+npm install @iroshandezilva/spartan-components
 ```
 
-`components:build` builds `packages/tokens`, compiles `packages/components` to `dist`, and copies the generated `packages/tokens/tokens.css` next to it.
+The package includes the token stylesheet. To use the tokens without the components, install `@iroshandezilva/spartan-tokens` instead.
 
 ## Load the tokens once
 
@@ -49,7 +38,7 @@ Importing an entry runs `customElements.define` once. A second import is safe be
 | --- | --- |
 | `@iroshandezilva/spartan-components/button` | `<sp-button>` |
 | `@iroshandezilva/spartan-components/icon-button` | `<sp-icon-button>` |
-| `@iroshandezilva/spartan-components` | Both |
+| `@iroshandezilva/spartan-components` | Every element |
 | `@iroshandezilva/spartan-components/button/class` | The `SpButton` class only, without registering |
 | `@iroshandezilva/spartan-components/theme` | `applyTheme` and the theme constants, see [Theming](/docs/theming) |
 

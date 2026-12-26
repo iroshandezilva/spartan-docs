@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.source/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Storybook for the installed component version, written by `pnpm storybook:fetch`
+public/storybook/
+
+.previews-check/
+.wrangler/
+.env*
+*.log
+.DS_Store
+
+# pnpm is the only supported package manager
+package-lock.json
+yarn.lock

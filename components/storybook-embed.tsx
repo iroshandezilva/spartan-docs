@@ -1,5 +1,5 @@
-// Same-origin Storybook by default (the docs build copies storybook-static to /storybook).
-// Set NEXT_PUBLIC_STORYBOOK_URL=http://127.0.0.1:6006 to embed a running `pnpm storybook` instead.
+// Same-origin Storybook by default: `pnpm storybook:fetch` puts it in public/storybook.
+// Set NEXT_PUBLIC_STORYBOOK_URL=http://127.0.0.1:6006 to embed a Storybook running in the design system repository.
 const base = (process.env.NEXT_PUBLIC_STORYBOOK_URL ?? '/storybook').replace(/\/$/, '');
 
 export const storybookUrl = (path = '') => `${base}/${path}`;

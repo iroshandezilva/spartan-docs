@@ -36,69 +36,9 @@ test('every published page has a title and description', async () => {
   }
 });
 
-test('published docs reference only Storybook stories that exist in the stories source', async () => {
-  const stories = new Set<string>();
-  for (const [file, title] of [
-    ['packages/components/src/components/button/sp-button.stories.ts', 'components-button'],
-    ['packages/components/src/templates/plan-picker/sp-plan-picker.stories.ts', 'templates-plan-picker'],
-    ['packages/components/src/templates/profile-menu/sp-profile-menu.stories.ts', 'templates-profile-menu'],
-    ['packages/components/src/templates/invoice-list/sp-invoice-list.stories.ts', 'templates-invoice-list'],
-    ['packages/components/src/templates/stat-cards/sp-stat-cards.stories.ts', 'templates-stat-cards'],
-    ['packages/components/src/templates/chart-card/sp-chart-card.stories.ts', 'templates-chart-card'],
-    ['packages/components/src/templates/usage-limit/sp-usage-limit.stories.ts', 'templates-usage-limit'],
-    ['packages/components/src/templates/notifications/sp-notifications.stories.ts', 'templates-notifications'],
-    ['packages/components/src/templates/comments/sp-comments.stories.ts', 'templates-comments'],
-    ['packages/components/src/templates/activity-feed/sp-activity-feed.stories.ts', 'templates-activity-feed'],
-    ['packages/components/src/templates/onboarding-checklist/sp-onboarding-checklist.stories.ts', 'templates-onboarding-checklist'],
-    ['packages/components/src/templates/search-input/sp-search-input.stories.ts', 'templates-search-input'],
-    ['packages/components/src/templates/banner/sp-banner.stories.ts', 'templates-banner'],
-    ['packages/components/src/templates/empty-state/sp-empty-state.stories.ts', 'templates-empty-state'],
-    ['packages/components/src/components/icon-button/sp-icon-button.stories.ts', 'components-icon-button'],
-    ['packages/components/src/components/input/sp-input.stories.ts', 'components-input'],
-    ['packages/components/src/components/textarea/sp-textarea.stories.ts', 'components-textarea'],
-    ['packages/components/src/components/checkbox/sp-checkbox.stories.ts', 'components-checkbox'],
-    ['packages/components/src/components/radio-group/sp-radio-group.stories.ts', 'components-radio-group'],
-    ['packages/components/src/components/switch/sp-switch.stories.ts', 'components-switch'],
-    ['packages/components/src/components/select/sp-select.stories.ts', 'components-select'],
-    ['packages/components/src/components/dropdown-menu/sp-dropdown-menu.stories.ts', 'components-dropdown-menu'],
-    ['packages/components/src/components/badge/sp-badge.stories.ts', 'components-badge'],
-    ['packages/components/src/components/avatar/sp-avatar.stories.ts', 'components-avatar'],
-    ['packages/components/src/components/skeleton/sp-skeleton.stories.ts', 'components-skeleton'],
-    ['packages/components/src/components/spinner/sp-spinner.stories.ts', 'components-spinner'],
-    ['packages/components/src/components/kbd/sp-kbd.stories.ts', 'components-kbd'],
-    ['packages/components/src/components/separator/sp-separator.stories.ts', 'components-separator'],
-    ['packages/components/src/components/tabs/sp-tabs.stories.ts', 'components-tabs'],
-    ['packages/components/src/components/segmented-control/sp-segmented-control.stories.ts', 'components-segmented-control'],
-    ['packages/components/src/components/toggle/sp-toggle.stories.ts', 'components-toggle'],
-    ['packages/components/src/components/slider/sp-slider.stories.ts', 'components-slider'],
-    ['packages/components/src/components/accordion/sp-accordion.stories.ts', 'components-accordion'],
-    ['packages/components/src/components/alert/sp-alert.stories.ts', 'components-alert'],
-    ['packages/components/src/components/tooltip/sp-tooltip.stories.ts', 'components-tooltip'],
-    ['packages/components/src/components/popover/sp-popover.stories.ts', 'components-popover'],
-    ['packages/components/src/components/dialog/sp-dialog.stories.ts', 'components-dialog'],
-    ['packages/components/src/components/drawer/sp-drawer.stories.ts', 'components-drawer'],
-    ['packages/components/src/components/toast/sp-toast.stories.ts', 'components-toast'],
-    ['packages/components/src/components/hover-card/sp-hover-card.stories.ts', 'components-hover-card'],
-    ['packages/components/src/components/card/sp-card.stories.ts', 'components-card'],
-    ['packages/components/src/components/breadcrumb/sp-breadcrumb.stories.ts', 'components-breadcrumb'],
-    ['packages/components/src/components/pagination/sp-pagination.stories.ts', 'components-pagination'],
-    ['packages/components/src/components/progress/sp-progress.stories.ts', 'components-progress'],
-    ['packages/components/src/components/meter/sp-meter.stories.ts', 'components-meter'],
-    ['packages/components/src/components/stepper/sp-stepper.stories.ts', 'components-stepper'],
-    ['packages/components/src/components/combobox/sp-combobox.stories.ts', 'components-combobox'],
-    ['packages/components/src/components/calendar/sp-calendar.stories.ts', 'components-calendar'],
-    ['packages/components/src/components/date-picker/sp-date-picker.stories.ts', 'components-date-picker'],
-    ['packages/components/src/components/file-upload/sp-file-upload.stories.ts', 'components-file-upload'],
-    ['packages/components/src/components/field/sp-field.stories.ts', 'components-field'],
-    ['packages/components/src/components/form-layout/sp-form-layout.stories.ts', 'components-form-layout'],
-    ['packages/components/src/components/empty/sp-empty.stories.ts', 'components-empty'],
-    ['packages/components/src/components/avatar-group/sp-avatar-group.stories.ts', 'components-avatar-group'],
-    ['packages/components/src/foundations/theme-contract/theme-contract.stories.ts', 'foundations-theme-contract'],
-  ]) {
-    for (const [, name] of (await readFile(path.join(root, file), 'utf8')).matchAll(/^export const (\w+): Story/gm)) {
-      stories.add(`${title}--${name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}`);
-    }
-  }
+test('published docs reference only stories in the Storybook of the installed component version', async () => {
+  const index = await readFile(path.join(root, 'public/storybook/index.json'), 'utf8').catch(() => assert.fail('public/storybook is missing. Run pnpm storybook:fetch.'));
+  const stories = new Set(Object.keys(JSON.parse(index).entries));
   for (const file of await mdxFiles(path.join(root, 'content/docs'))) {
     for (const [, id] of (await readFile(file, 'utf8')).matchAll(/(?:story|StorybookLink story)="([^"]+)"/g)) {
       assert.ok(stories.has(id), `${path.relative(root, file)} embeds unknown story ${id}`);
@@ -115,16 +55,18 @@ test('docs do not use em dashes', async () => {
 test('component previews: generated examples are current, use only defined elements, and every preview has examples', async () => {
   const { renderExamples, collectExamples } = await import('../scripts/generate-examples.ts');
   assert.equal(await readFile(path.join(root, 'lib/examples.generated.json'), 'utf8'), renderExamples(), 'run pnpm examples:build');
-  const componentsDir = path.join(root, 'packages/components/src/components');
+  const dist = path.join(root, 'node_modules/@iroshandezilva/spartan-components/dist');
   const defined = new Set<string>();
-  const templatesDir = path.join(root, 'packages/components/src/templates');
-  for (const dir of [...(await readdir(componentsDir)).map(d => path.join(componentsDir, d)), ...(await readdir(templatesDir)).map(d => path.join(templatesDir, d))]) {
-    const define = await readFile(path.join(dir, 'define.ts'), 'utf8').catch(() => '');
-    for (const m of define.matchAll(/(?:define\(|\[)'(sp-[a-z-]+)'/g)) defined.add(m[1]);
+  for (const group of ['components', 'templates']) {
+    for (const name of await readdir(path.join(dist, group))) {
+      const define = await readFile(path.join(dist, group, name, 'define.js'), 'utf8').catch(() => '');
+      for (const m of define.matchAll(/(?:define\(|\[)['"](sp-[a-z-]+)['"]/g)) defined.add(m[1]);
+    }
   }
+  assert.ok(defined.size > 0, 'no elements found in the installed package');
   const examples = collectExamples();
   for (const e of examples) {
-    for (const [, tag] of e.code.matchAll(/<(sp-[a-z-]+)/g)) assert.ok(defined.has(tag), `${e.id} uses <${tag}>, which no define.ts registers`);
+    for (const [, tag] of e.code.matchAll(/<(sp-[a-z-]+)/g)) assert.ok(defined.has(tag), `${e.id} uses <${tag}>, which the installed components do not register`);
     assert.doesNotMatch(e.code, /—/, `${e.id} has an em dash`);
   }
   const ids = new Set(examples.map(e => e.id));

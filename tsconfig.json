@@ -39,8 +39,7 @@
   ],
   "exclude": [
     "node_modules",
-    "plugin",
-    "packages",
-    "portfolio-shots"
+    "out",
+    "public"
   ]
 }

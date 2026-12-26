@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
-  // The docs site: static files only, no Worker script. Build with `pnpm docs:build`, deploy with `pnpm docs:deploy`.
+  // The docs site: static files only, no Worker script. Build with `pnpm build`, deploy with `pnpm deploy:site`.
   "name": "spartan-docs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,

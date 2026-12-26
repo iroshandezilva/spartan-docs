@@ -23,7 +23,7 @@ export const headersFile = () =>
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const out = new URL('../out/', import.meta.url);
   await access(new URL('docs.html', out)).catch(() => {
-    console.error('out/docs.html is missing. Run `pnpm docs:build`.');
+    console.error('out/docs.html is missing. Run `pnpm build`.');
     process.exit(1);
   });
   await writeFile(new URL('_redirects', out), redirectsFile());

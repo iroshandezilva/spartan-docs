@@ -1,0 +1,76 @@
+name: validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Builds first: the build downloads Storybook, which the tests check story ids against.
+      - name: Build
+        run: pnpm build
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+
+      - name: Install Chromium
+        run: pnpm exec playwright-core install --with-deps chromium
+      - name: Live previews work in the built site
+        run: |
+          pnpm serve &
+          curl --retry 30 --retry-delay 2 --retry-all-errors -sSfo /dev/null http://127.0.0.1:4310/docs
+          pnpm previews:check components/button components/select templates/banner
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: site
+          path: out
+          include-hidden-files: true
+          retention-days: 14
+
+  # Publishes the exact files that passed. Off until the repository variable DEPLOY_ENABLED is "true".
+  deploy:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: deploy
+    environment:
+      name: production
+      url: https://spartan-docs.iroshandezilva.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: out
+      - run: node scripts/check-public-icons.mjs out/storybook
+      - run: npx --yes wrangler@4.177.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,0 +1,53 @@
+{
+  "name": "spartan-docs",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Documentation site for the Spartan Design System.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wearehaux/spartan-docs.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm examples:build && next dev --hostname 127.0.0.1 --port 4310",
+    "examples:build": "node --import tsx scripts/generate-examples.ts",
+    "storybook:fetch": "node scripts/fetch-storybook.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "build": "pnpm examples:build && pnpm storybook:fetch && next build --webpack && node scripts/cloudflare-files.mjs && node scripts/check-public-icons.mjs out/storybook",
+    "serve": "pnpm dlx wrangler@4.177.0 dev --ip 127.0.0.1 --port 4310",
+    "deploy:site": "node scripts/check-public-icons.mjs out/storybook && pnpm dlx wrangler@4.177.0 deploy",
+    "previews:check": "node --import tsx scripts/check-previews.mts",
+    "changeset": "changeset",
+    "release:version": "changeset version",
+    "release:tag": "changeset tag"
+  },
+  "dependencies": {
+    "@iroshandezilva/spartan-components": "0.1.0",
+    "@iroshandezilva/spartan-tokens": "0.1.0",
+    "fumadocs-core": "^16.16.2",
+    "fumadocs-mdx": "15.4.6",
+    "fumadocs-ui": "^16.16.2",
+    "lucide-react": "^0.468.0",
+    "next": "^16.4.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/mdx": "^2.0.13",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright-core": "1.62.1",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.9.0"
+  }
+}

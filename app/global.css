@@ -1,5 +1,5 @@
 @import 'tailwindcss' source(none);
-/* Scan only the app's own sources. At the repo root Tailwind would otherwise also read doc/, packages/, and tokens/. */
+/* Scan only the site's own sources, not Storybook or the build output. */
 @source '../app';
 @source '../components';
 @source '../content/docs';
