@@ -22,7 +22,7 @@ pnpm dev               # http://127.0.0.1:4310
 | `pnpm serve` | Serves `out/` with Cloudflare's runtime, including redirects and headers |
 | `pnpm typecheck` | Checks types |
 | `pnpm test` | Checks page metadata, story ids, examples and redirects. Needs `pnpm storybook:fetch` or a build first |
-| `pnpm previews:check components/button` | Plays the live previews on a page of the running site and reports failures |
+| `pnpm previews:check components/button` | Plays the live previews on a page of the running site and reports failures. Run `pnpm exec playwright-core install chromium` once first |
 
 ## Where things are
 

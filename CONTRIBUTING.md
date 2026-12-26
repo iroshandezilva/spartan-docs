@@ -16,6 +16,6 @@ Components, tokens and Storybook live in the [design system repository](https://
 2. Copy `content/templates/component-page.mdx` to `content/docs/components/<name>.mdx` and add the name to `content/docs/components/meta.json`.
 3. Add examples in `content/examples/<name>/` and run `pnpm examples:build`.
 4. Fill every table from the component source.
-5. With the site running, run `pnpm previews:check components/<name>`.
+5. With the site running, run `pnpm previews:check components/<name>`. It needs Chromium: run `pnpm exec playwright-core install chromium` once.
 
 Do not use em dashes in pages. A test checks this.
