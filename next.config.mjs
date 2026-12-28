@@ -5,5 +5,7 @@ import { createMDX } from 'fumadocs-mdx/next';
 export default createMDX()({
   output: 'export',
   reactStrictMode: true,
+  // Stops `next dev` from writing its own rules into AGENTS.md.
+  agentRules: false,
   turbopack: { root: import.meta.dirname },
 });
