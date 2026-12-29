@@ -1,5 +1,11 @@
 # spartan-docs
 
+## 0.10.1
+
+### Patch Changes
+
+- c8ff93e: Search says so when its index could not load, instead of showing an empty box.
+
 ## 0.10.0
 
 ### Minor Changes
